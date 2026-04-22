@@ -31,4 +31,14 @@ class Employee extends Model
     {
         return $this->hasOne(Attendance::class)->latest();
     }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function employeeSchedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
 }

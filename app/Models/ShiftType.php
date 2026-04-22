@@ -3,32 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-// use Illuminate\Database\Eloquent\Relations\hasMany;
+use Illuminate\Database\Eloquent\Relations\hasMany;
 
 class ShiftType extends Model
 {
     protected $fillable = [
         'name',
-        'code',
         'start_time',
         'end_time',
-        'break_hours',
-        'work_hours',
-        'type',
-        'description',
-        'settings',
+        'late_tolerance',
         'is_active'
     ];
 
     protected $casts = [
-        'start_time' => 'datetime:H:i',
-        'end_time' => 'datetime:H:i',
-        'settings' => 'array',
+        'start_time' => 'string',
+        'end_time' => 'string',
+        'late_tolerance' => 'integer',
         'is_active' => 'boolean',
     ];
 
-    // public function schedules(): HasMany
-    // {
-    //     return $this->hasMany(Schedule::class);
-    // }
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
 }

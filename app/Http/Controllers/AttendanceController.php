@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Employee;
 use App\Models\Attendance;
+use App\Exports\AttendanceExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AttendanceController extends Controller
 {
@@ -61,5 +63,10 @@ class AttendanceController extends Controller
             'status' => 'success',
             'message' => 'Data JSON berhasil diproses'
         ]);
+    }
+
+    public function exportMonthly($month)
+    {
+        return Excel::download(new AttendanceExport($month), "attendance_report_{$month}.xlsx");
     }
 }

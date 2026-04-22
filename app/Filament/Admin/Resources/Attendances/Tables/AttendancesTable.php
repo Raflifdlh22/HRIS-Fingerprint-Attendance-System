@@ -7,6 +7,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Actions\ExportAction;
+use App\Filament\Exports\AttendanceExporter;
+use Filament\Forms\Components\Select;
 
 class AttendancesTable
 {
@@ -47,10 +50,18 @@ class AttendancesTable
             ->recordActions([
                 EditAction::make(),
             ])
+
             ->toolbarActions([
+
+                ExportAction::make()
+                    ->label('Export')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->exporter(AttendanceExporter::class),
+
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
+
             ]);
     }
 }

@@ -14,14 +14,9 @@ return new class extends Migration
         Schema::create('shift_types', function (Blueprint $table) {
             $table->id();
             $table->string('name'); // Morning, Afternoon, Night, etc.
-            $table->string('code')->unique(); // MORN, AFT, NIGHT
             $table->time('start_time');
             $table->time('end_time');
-            $table->decimal('break_hours', 3, 1)->default(1);
-            $table->decimal('work_hours', 4, 2);
-            $table->enum('type', ['regular', 'flexible', 'split'])->default('regular');
-            $table->text('description')->nullable();
-            $table->json('settings')->nullable(); // For flexible settings
+            $table->integer('late_tolerance')->default(10);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
