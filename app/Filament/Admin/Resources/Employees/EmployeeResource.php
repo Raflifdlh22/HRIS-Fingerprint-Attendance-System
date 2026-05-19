@@ -18,7 +18,10 @@ class EmployeeResource extends Resource
 {
     protected static ?string $model = Employee::class;
 
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?string $navigationLabel = 'Data Pegawai';
 
     protected static ?string $recordTitleAttribute = 'name';
 

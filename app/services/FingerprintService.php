@@ -2,173 +2,184 @@
 
 namespace App\Services;
 
-use App\Models\FingerprintDevice;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\RequestException;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use App\Models\Employee;
+use App\Models\Attendance;
+use Carbon\Carbon;
 
 class FingerprintService
 {
-    protected $client;
-    protected $device;
+    protected string $baseUrl = 'http://192.168.5.103:8001';
 
-    public function __construct(FingerprintDevice $device = null)
+    // =========================================
+    // GET USERS FROM PYTHON API
+    // =========================================
+    public function getUsers()
     {
-        $this->client = new Client([
-            'timeout' => 30,
-            'verify' => false, // Untuk development saja
-        ]);
-
-        if ($device) {
-            $this->device = $device;
-        } else {
-            $this->device = FingerprintDevice::where('status', 'active')->first();
-        }
+        return collect(
+            Http::get(
+                $this->baseUrl . '/list-users'
+            )->json()
+        );
     }
 
-    /**
-     * Get attendance data from fingerprint device
-     */
-    public function fetchAttendanceData($startDate = null, $endDate = null)
+    // =========================================
+    // GET LOGS FROM PYTHON API
+    // =========================================
+    public function getLogs()
     {
-        if (!$this->device) {
-            throw new \Exception('No active fingerprint device found');
-        }
+        return collect(
+            Http::get(
+                $this->baseUrl . '/list-logs'
+            )->json()
+        );
+    }
 
-        try {
-            // API endpoint untuk X-1200 (sesuaikan dengan manual device)
-            $url = $this->device->api_endpoint ?? "http://{$this->device->ip_address}:{$this->device->port}/cgi-bin/record.cgi";
+    // =========================================
+    // SYNC USERS
+    // =========================================
+    public function syncUsers()
+    {
+        $users = $this->getUsers();
 
-            $response = $this->client->request('GET', $url, [
-                'auth' => [
-                    $this->device->username ?? 'admin',
-                    $this->device->password ?? 'admin'
+        foreach ($users as $user) {
+
+            Employee::updateOrCreate(
+                [
+                    'fingerprint_id' => (string) $user['user_id']
                 ],
-                'query' => [
-                    'action' => 'getattendance',
-                    'start' => $startDate ?? date('Y-m-d'),
-                    'end' => $endDate ?? date('Y-m-d'),
+                [
+                    'name' => $user['name'],
+                    'status' => 'active',
                 ]
-            ]);
-
-            $data = $response->getBody()->getContents();
-
-            // Parse data XML/JSON dari device
-            return $this->parseAttendanceData($data);
-        } catch (RequestException $e) {
-            Log::error('Fingerprint API Error: ' . $e->getMessage());
-            throw new \Exception('Failed to connect to fingerprint device: ' . $e->getMessage());
+            );
         }
+
+        return count($users);
     }
 
-    /**
-     * Parse data dari device X-1200
-     */
-    private function parseAttendanceData($rawData)
+    // =========================================
+    // SYNC ATTENDANCE
+    // =========================================
+    public function syncAttendance()
     {
-        // Format data dari X-1200 biasanya CSV atau XML
-        // Sesuaikan dengan format output device Anda
+        $logs = $this->getLogs();
 
-        $attendanceRecords = [];
+        // HAPUS DATA LAMA FINGERPRINT
+        Attendance::where('source', 'fingerprint')->delete();
 
-        // Contoh parsing CSV format:
-        $lines = explode("\n", trim($rawData));
+        // GROUP BY USER + DATE
+        $groupedLogs = $logs->groupBy(function ($log) {
 
-        foreach ($lines as $line) {
-            if (empty($line)) continue;
+            $date = Carbon::parse(
+                $log['timestamp']
+            )->format('Y-m-d');
 
-            $parts = explode(',', $line);
+            return $log['user_id'] . '_' . $date;
+        });
 
-            if (count($parts) >= 3) {
-                $attendanceRecords[] = [
-                    'fingerprint_id' => trim($parts[0]), // User ID dari fingerprint
-                    'attendance_time' => trim($parts[1]), // Waktu: YYYY-MM-DD HH:MM:SS
-                    'type' => trim($parts[2]), // 0 = Check-in, 1 = Check-out
-                ];
+        foreach ($groupedLogs as $group) {
+
+            $sorted = $group
+                ->sortBy('timestamp')
+                ->values();
+
+            $firstLog = $sorted->first();
+            $lastLog = $sorted->last();
+
+            $employee = Employee::where(
+                'fingerprint_id',
+                (string) $firstLog['user_id']
+            )->first();
+
+            if (!$employee) {
+                continue;
             }
-        }
 
-        return $attendanceRecords;
-    }
+            $date = Carbon::parse(
+                $firstLog['timestamp']
+            )->format('Y-m-d');
 
-    /**
-     * Sync attendance data to database
-     */
-    public function syncAttendanceToDatabase()
-    {
-        $attendanceData = $this->fetchAttendanceData();
+            $checkIn = Carbon::parse(
+                $firstLog['timestamp']
+            )->format('H:i:s');
 
-        $processed = 0;
-        $errors = [];
+            // CHECK OUT
+            $checkOut = $sorted->count() > 1
+                ? Carbon::parse(
+                    $lastLog['timestamp']
+                )->format('H:i:s')
+                : null;
 
-        foreach ($attendanceData as $record) {
-            try {
-                // Cari employee berdasarkan fingerprint_id
-                $employee = \App\Models\Employee::where('fingerprint_id', $record['fingerprint_id'])->first();
+            // WORK HOURS
+            $workHours = null;
 
-                if (!$employee) {
-                    $errors[] = "Employee not found for fingerprint ID: {$record['fingerprint_id']}";
-                    continue;
-                }
+            if ($checkOut) {
 
-                $attendanceTime = \Carbon\Carbon::parse($record['attendance_time']);
-                $attendanceDate = $attendanceTime->toDateString();
-
-                // Cek apakah attendance sudah ada
-                $attendance = \App\Models\Attendance::firstOrNew([
-                    'employee_id' => $employee->id,
-                    'attendance_date' => $attendanceDate,
-                ]);
-
-                // Set check-in atau check-out
-                if ($record['type'] == 0) { // Check-in
-                    $attendance->check_in = $attendanceTime->toTimeString();
-                } elseif ($record['type'] == 1) { // Check-out
-                    $attendance->check_out = $attendanceTime->toTimeString();
-
-                    // Hitung jam kerja jika ada check-in
-                    if ($attendance->check_in) {
-                        $checkIn = \Carbon\Carbon::parse($attendance->attendance_date . ' ' . $attendance->check_in);
-                        $checkOut = \Carbon\Carbon::parse($attendance->attendance_date . ' ' . $attendance->check_out);
-                        $workHours = $checkOut->diffInHours($checkIn, true);
-                        $attendance->work_hours = round($workHours, 2);
-                    }
-                }
-
-                $attendance->source = 'fingerprint';
-                $attendance->save();
-
-                $processed++;
-            } catch (\Exception $e) {
-                $errors[] = "Error processing record: " . $e->getMessage();
+                $workHours =
+                    Carbon::parse($checkIn)
+                    ->diffInMinutes(
+                        Carbon::parse($checkOut)
+                    ) / 60;
             }
+
+            // STATUS
+            $status = $checkIn > '08:00:00'
+                ? 'late'
+                : 'present';
+
+            Attendance::create([
+                'employee_id' => $employee->id,
+                'attendance_date' => $date,
+                'check_in' => $checkIn,
+                'check_out' => $checkOut,
+                'work_hours' => $workHours,
+                'status' => $status,
+                'source' => 'fingerprint',
+            ]);
         }
 
-        return [
-            'processed' => $processed,
-            'errors' => $errors,
-        ];
+        return count($groupedLogs);
     }
 
-    /**
-     * Test connection to device
-     */
-    public function testConnection()
+    // =========================================
+    // CREATE USER TO DEVICE
+    // =========================================
+    public function createUser(Employee $employee)
     {
-        try {
-            $url = "http://{$this->device->ip_address}:{$this->device->port}/cgi-bin/test.cgi";
+        return Http::post(
+            $this->baseUrl . '/add-user',
+            [
+                'user_id' => $employee->fingerprint_id,
+                'name' => $employee->name,
+            ]
+        );
+    }
 
-            $response = $this->client->request('GET', $url, [
-                'auth' => [
-                    $this->device->username ?? 'admin',
-                    $this->device->password ?? 'admin'
-                ],
-                'timeout' => 10
-            ]);
+    // =========================================
+    // UPDATE USER TO DEVICE
+    // =========================================
+    public function updateUser(Employee $employee)
+    {
+        return Http::put(
+            $this->baseUrl . '/update-user',
+            [
+                'user_id' => $employee->fingerprint_id,
+                'name' => $employee->name,
+            ]
+        );
+    }
 
-            return $response->getStatusCode() === 200;
-        } catch (RequestException $e) {
-            return false;
-        }
+    // =========================================
+    // DELETE USER FROM DEVICE
+    // =========================================
+    public function deleteUser(Employee $employee)
+    {
+        return Http::delete(
+            $this->baseUrl . '/delete-user',
+            [
+                'user_id' => $employee->fingerprint_id,
+            ]
+        );
     }
 }

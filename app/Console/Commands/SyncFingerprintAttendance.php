@@ -2,38 +2,55 @@
 
 namespace App\Console\Commands;
 
-use App\Models\FingerprintService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use App\Services\FingerprintService;
 
 class SyncFingerprintAttendance extends Command
 {
-    protected $signature = 'app:sync-fingerprint-attendance';
-    protected $description = 'Sync attendance data from fingerprint device';
+    protected $signature = 'app:sync-fingerprint';
 
-    public function handle()
-    {
-        $this->info('Starting fingerprint attendance sync...');
+    protected $description = 'Sync fingerprint users and attendance';
+
+    public function handle(
+        FingerprintService $service
+    ) {
+        $this->info('=================================');
+        $this->info('Starting fingerprint sync...');
+        $this->info('=================================');
 
         try {
-            $fingerprintService = new FingerprintService();
-            $result = $fingerprintService->syncAttendanceToDatabase();
 
-            $this->info("Successfully processed {$result['processed']} records");
+            // =========================
+            // SYNC USERS
+            // =========================
+            $users = $service->syncUsers();
 
-            if (!empty($result['errors'])) {
-                $this->warn("Errors encountered:");
-                foreach ($result['errors'] as $error) {
-                    $this->error($error);
-                    Log::error('Fingerprint sync error: ' . $error);
-                }
-            }
+            $this->info("Users synced: {$users}");
+
+            // =========================
+            // SYNC ATTENDANCE
+            // =========================
+            $attendance = $service->syncAttendance();
+
+            $this->info("Attendance synced: {$attendance}");
+
+            $this->info('=================================');
+            $this->info('Fingerprint sync completed');
+            $this->info('=================================');
         } catch (\Exception $e) {
-            $this->error('Error: ' . $e->getMessage());
-            Log::error('Fingerprint sync failed: ' . $e->getMessage());
-            return 1;
+
+            $this->error('Sync failed!');
+            $this->error($e->getMessage());
+
+            Log::error(
+                'Fingerprint sync failed: '
+                    . $e->getMessage()
+            );
+
+            return self::FAILURE;
         }
 
-        return 0;
+        return self::SUCCESS;
     }
 }

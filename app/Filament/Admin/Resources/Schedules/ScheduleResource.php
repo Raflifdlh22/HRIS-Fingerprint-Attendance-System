@@ -16,6 +16,9 @@ use Filament\Tables\Table;
 
 class ScheduleResource extends Resource
 {
+
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $model = Schedule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

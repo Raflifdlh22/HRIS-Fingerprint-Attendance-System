@@ -11,10 +11,7 @@ class Employee extends Model
         'employee_id',
         'name',
         'email',
-        'department',
-        'position',
         'fingerprint_id',
-        'join_date',
         'status'
     ];
 

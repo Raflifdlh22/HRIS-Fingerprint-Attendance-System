@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\Attendances\Pages\EditAttendance;
 use App\Filament\Admin\Resources\Attendances\Pages\ListAttendances;
 use App\Filament\Admin\Resources\Attendances\Schemas\AttendanceForm;
 use App\Filament\Admin\Resources\Attendances\Tables\AttendancesTable;
+
 use App\Models\Attendance;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -19,6 +20,10 @@ class AttendanceResource extends Resource
     protected static ?string $model = Attendance::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static ?string $navigationLabel = 'Data Absensi';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

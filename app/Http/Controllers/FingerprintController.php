@@ -2,27 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Http;
+use App\Services\FingerprintService;
 
 class FingerprintController extends Controller
 {
-    public function getFingerprintUsers()
-    {
-        $path = storage_path('app/fingerprint_users.json');
-
-        if (!file_exists($path)) {
-            return response()->json(['error' => 'File JSON not found'], 404);
-        }
-
-        $json = file_get_contents($path);
-        $users = json_decode($json, true);
+    // =========================================
+    // SYNC USERS
+    // =========================================
+    public function syncUsers(
+        FingerprintService $service
+    ) {
+        $total = $service->syncUsers();
 
         return response()->json([
-            'status' => 'success',
-            'total_users' => count($users),
-            'data' => $users
+            'status' => 'users synced',
+            'total' => $total,
+        ]);
+    }
+
+    // =========================================
+    // SYNC ATTENDANCE LOGS
+    // =========================================
+    public function syncLogs(
+        FingerprintService $service
+    ) {
+        $total = $service->syncAttendance();
+
+        return response()->json([
+            'status' => 'logs synced',
+            'total' => $total,
         ]);
     }
 }

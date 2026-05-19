@@ -18,19 +18,25 @@ class AttendancesTable
         return $table
             ->columns([
                 TextColumn::make('employee.name')
+                    ->label('Nama Pegawai')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('attendance_date')
+                    ->label('Tanggal Absensi')
                     ->date()
                     ->sortable(),
                 TextColumn::make('check_in')
+                    ->label('Jam Masuk')
                     ->time()
                     ->sortable(),
                 TextColumn::make('check_out')
+                    ->label('Jam Pulang')
                     ->time()
                     ->sortable(),
-                TextColumn::make('status'),
+                TextColumn::make('status')
+                    ->label('Status'),
                 TextColumn::make('work_hours')
+                    ->label('Jam Kerja')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('source')
