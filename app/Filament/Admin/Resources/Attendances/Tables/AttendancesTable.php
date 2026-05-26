@@ -10,6 +10,10 @@ use Filament\Tables\Table;
 use Filament\Actions\ExportAction;
 use App\Filament\Exports\AttendanceExporter;
 use Filament\Forms\Components\Select;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\DatePicker;
+
 
 class AttendancesTable
 {
@@ -51,7 +55,59 @@ class AttendancesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('employee_id')
+                    ->label('Pegawai')
+                    ->relationship('employee', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                SelectFilter::make('status')
+                    ->options([
+                        'present' => 'Hadir',
+                        'late' => 'Terlambat',
+                        'absent' => 'Tidak Hadir',
+                    ]),
+
+                SelectFilter::make('source')
+                    ->options([
+                        'fingerprint' => 'Fingerprint',
+                        'manual' => 'Manual',
+                    ]),
+
+                Filter::make('attendance_date')
+                    ->form([
+
+                        DatePicker::make('from')
+                            ->label('Dari Tanggal'),
+
+                        DatePicker::make('until')
+                            ->label('Sampai Tanggal'),
+
+                    ])
+
+                    ->query(function ($query, array $data) {
+
+                        return $query
+                            ->when(
+                                $data['from'],
+                                fn($query) =>
+                                $query->whereDate(
+                                    'attendance_date',
+                                    '>=',
+                                    $data['from']
+                                )
+                            )
+
+                            ->when(
+                                $data['until'],
+                                fn($query) =>
+                                $query->whereDate(
+                                    'attendance_date',
+                                    '<=',
+                                    $data['until']
+                                )
+                            );
+                    }),
             ])
             ->recordActions([
                 EditAction::make(),
