@@ -20,6 +20,12 @@ class FingerprintDeviceResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    Protected static ?string $navigationLabel = 'Data Perangkat Fingerprint';
+
+    Protected static ?string $modelLabel = 'Data Perangkat Fingerprint';
+
+    Protected static ?string $pluralModelLabel = 'Data Perangkat Fingerprint';
+
     protected static ?string $recordTitleAttribute = 'device_name';
 
     public static function form(Schema $schema): Schema

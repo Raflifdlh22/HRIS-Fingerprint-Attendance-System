@@ -23,6 +23,10 @@ class AttendanceResource extends Resource
 
     protected static ?string $navigationLabel = 'Data Absensi';
 
+    protected static ?string $modelLabel = 'Data Absensi';
+
+    protected static ?string $pluralModelLabel = 'Data Absensi';
+
     protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema

@@ -14,23 +14,32 @@ class EmployeeForm
         return $schema
             ->components([
                 TextInput::make('employee_id')
+                    ->label('ID Pegawai')
                     ->required(),
                 TextInput::make('name')
+                    ->label('Nama Pegawai')
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label('Email')
                     ->email()
                     ->required(),
                 TextInput::make('department')
+                    ->label('Departemen')
                     ->required(),
                 TextInput::make('position')
+                    ->label('Jabatan')
                     ->required(),
                 TextInput::make('fingerprint_id')
                     ->default(null),
                 DatePicker::make('join_date')
+                    ->label('Tanggal Bergabung')
                     ->required(),
                 Select::make('status')
-                    ->options(['active' => 'Active', 'inactive' => 'Inactive'])
+                    ->label('Status')
+                    ->options([
+                        'active' => 'Aktif',
+                        'inactive' => 'Tidak Aktif',
+                    ])
                     ->default('active')
                     ->required(),
             ]);

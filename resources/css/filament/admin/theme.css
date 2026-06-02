@@ -134,10 +134,10 @@ SUBTITLE
 LABEL
 ========================================================= */
 
-.fi-fo-field-wrp-label,
-.fi-fo-field-wrp-label span,
-.fi-input-wrp label,
-label {
+.dark .fi-fo-field-wrp-label,
+.dark .fi-fo-field-wrp-label span,
+.dark .fi-input-wrp label,
+.dark label {
     color: #f8fafc !important;
 
     font-weight: 500 !important;
@@ -165,7 +165,7 @@ INPUT WRAPPER
 INPUT
 ========================================================= */
 
-.fi-input {
+.dark .fi-input {
     min-height: 54px;
 
     border-radius: 16px !important;
@@ -183,7 +183,7 @@ INPUT
 
 /* INPUT TEXT */
 
-.fi-input input {
+.dark .fi-input input {
     color: #ffffff !important;
 }
 
@@ -304,7 +304,7 @@ MOBILE
 email address
 ========================================================= */
 
-.fi-fo-field-label-content {
+.dark .fi-fo-field-label-content {
     color: #f8fafc !important;
 
     font-weight: 500 !important;

@@ -7,6 +7,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Actions\Action;
 use Filament\Actions\ExportAction;
 use App\Filament\Exports\AttendanceExporter;
 use Filament\Forms\Components\Select;
@@ -44,6 +45,7 @@ class AttendancesTable
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('source')
+                    ->label('Sumber')
                     ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -114,16 +116,16 @@ class AttendancesTable
             ])
 
             ->toolbarActions([
-
-                ExportAction::make()
-                    ->label('Export')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->exporter(AttendanceExporter::class),
+                Action::make('exportPdf')
+                    ->label('Export PDF')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->color('primary')
+                    ->url(fn () => route('attendance.pdf',['month' => now()->month]))
+                    ->openUrlInNewTab(),
 
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-
             ]);
     }
 }
