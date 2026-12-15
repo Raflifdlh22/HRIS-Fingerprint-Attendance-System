@@ -1,17 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\FingerprintController;
-use App\Http\Controllers\FingerprintDeviceController;
-
+use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin/login');
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/attendances/import-json', [AttendanceController::class, 'importFromJson'])
+        ->name('attendance.import-json');
 
+    Route::get('/sync-users', [FingerprintController::class, 'syncUsers'])
+        ->name('fingerprint.sync-users');
 
-Route::get('/attendances/import-json', [App\Http\Controllers\AttendanceController::class, 'importFromJson']);
-Route::get('/fingerprint-users', [FingerprintController::class, 'getFingerprintUsers']);
-Route::get('/sync-users', [FingerprintController::class, 'syncUsers']);
-Route::get('/sync-logs', [FingerprintController::class, 'syncLogs']);
-Route::get('/attendance/export/pdf/{month}',[AttendanceController::class,'exportMonthlyPdf'])->name('attendance.pdf');
+    Route::get('/sync-logs', [FingerprintController::class, 'syncLogs'])
+        ->name('fingerprint.sync-logs');
+
+    Route::get('/attendance/export/pdf/{month}', [AttendanceController::class, 'exportMonthlyPdf'])
+        ->name('attendance.pdf');
+});

@@ -20,7 +20,14 @@ class FingerprintAttendance extends Page
 
     public function mount(): void
     {
-        $response = Http::get('http://192.168.5.103:8001/list-logs');
+        $baseUrl = (string) config('services.fingerprint.base_url');
+
+        if ($baseUrl === '') {
+            $this->logs = [];
+            return;
+        }
+
+        $response = Http::timeout(10)->get(rtrim($baseUrl, '/') . '/list-logs');
 
         if ($response->successful()) {
             $this->logs = $response->json();

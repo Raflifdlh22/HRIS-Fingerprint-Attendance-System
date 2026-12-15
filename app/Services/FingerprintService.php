@@ -10,8 +10,14 @@ use Illuminate\Support\Facades\Log;
 
 class FingerprintService
 {
-    protected string $baseUrl = 'http://192.168.5.103:8001';
-    protected string $jsonHostingUrl = 'https://jsonhosting.com/api/json/363db8c0/raw';
+    protected string $baseUrl;
+    protected string $jsonHostingUrl;
+
+    public function __construct()
+    {
+        $this->baseUrl = (string) config('services.fingerprint.base_url', 'http://127.0.0.1:8001');
+        $this->jsonHostingUrl = (string) config('services.fingerprint.json_url', '');
+    }
 
     // =========================================
     // GET USERS FROM PYTHON API

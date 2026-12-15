@@ -1,6 +1,0 @@
-1. JALANKAN PYTHON API
-uvicorn main:app --host 0.0.0.0 --port 8001 --reload
-2. JALANKAN LARAVEL
-php artisan serve
-JALANKAN SCHEDULER (OPSIONAL)
-php artisan schedule:work

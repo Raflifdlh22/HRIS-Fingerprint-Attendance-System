@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use MehediJaman\LaravelZkteco\LaravelZkteco;
 
 class FingerprintDeviceController extends Controller
@@ -10,8 +9,10 @@ class FingerprintDeviceController extends Controller
     public function testConnection()
     {
         try {
+            $ip = (string) config('services.fingerprint.device_ip', '127.0.0.1');
+            $port = (int) config('services.fingerprint.device_port', 4370);
 
-            $zk = new LaravelZkteco('192.168.5.141', 4370);
+            $zk = new LaravelZkteco($ip, $port);
 
             if ($zk->connect()) {
 

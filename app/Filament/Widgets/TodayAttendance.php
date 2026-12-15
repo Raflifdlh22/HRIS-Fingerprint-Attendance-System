@@ -6,7 +6,6 @@ use App\Models\Attendance;
 use Filament\Actions\BulkActionGroup;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
-use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
 
 class TodayAttendance extends TableWidget
