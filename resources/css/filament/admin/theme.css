@@ -10,24 +10,12 @@ INDUSTRIAL ERP LOGIN THEME
 
 /* BACKGROUND */
 
-.fi-simple-layout {
-    min-height: 100vh;
-
-    background:
-        radial-gradient(circle at top left,
-            rgba(249, 115, 22, .18),
-            transparent 25%),
-
-        linear-gradient(135deg,
-            #020617,
-            #0f172a,
-            #111827);
-
-    position: relative;
-
-    overflow: hidden;
+.fi-simple-main-ctn {
+    background-image: url('http://127.0.0.1:8000/images/login-bg.png') !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
-
 
 /* GRID EFFECT */
 
@@ -69,7 +57,7 @@ INDUSTRIAL ERP LOGIN THEME
     border:
         1px solid rgba(255, 255, 255, .08);
 
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(5px);
 
     box-shadow:
         0 30px 80px rgba(0, 0, 0, .65);
@@ -305,7 +293,13 @@ email address
 ========================================================= */
 
 .dark .fi-fo-field-label-content {
-    color: #f8fafc !important;
-
+    color: white !important;
     font-weight: 500 !important;
+}
+
+/* KHUSUS HALAMAN LOGIN */
+.fi-simple-layout .fi-fo-field-label-content,
+.fi-simple-layout label,
+.fi-simple-layout input {
+    color: white !important;
 }

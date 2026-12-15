@@ -3,54 +3,94 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 use App\Services\FingerprintService;
 
-class SyncFingerprintAttendance extends Command
+class SyncFingerprint extends Command
 {
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
     protected $signature = 'app:sync-fingerprint';
 
-    protected $description = 'Sync fingerprint users and attendance';
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Sync fingerprint data from JSON Hosting to database';
 
-    public function handle(
-        FingerprintService $service
-    ) {
-        $this->info('=================================');
-        $this->info('Starting fingerprint sync...');
-        $this->info('=================================');
+    /**
+     * Execute the console command.
+     */
+    public function handle(FingerprintService $service)
+    {
+        $this->info('🔄 Starting fingerprint sync...');
+        $this->newLine();
 
         try {
+            // Cek koneksi ke JSON Hosting
+            $this->info('📡 Fetching data from JSON Hosting...');
+            $logs = $service->getLogs();
+            
+            if ($logs->isEmpty()) {
+                $this->error('❌ No data found from JSON Hosting!');
+                return 1;
+            }
 
-            // =========================
-            // SYNC USERS
-            // =========================
-            $users = $service->syncUsers();
+            $this->info('✅ Found ' . $logs->count() . ' logs');
+            $this->newLine();
 
-            $this->info("Users synced: {$users}");
+            // Tampilkan sample data
+            $this->info('📋 Sample data:');
+            $this->table(
+                ['User ID', 'Timestamp'],
+                $logs->take(5)->map(function ($log) {
+                    return [$log['user_id'], $log['timestamp']];
+                })->toArray()
+            );
+            $this->newLine();
 
-            // =========================
-            // SYNC ATTENDANCE
-            // =========================
-            $attendance = $service->syncAttendance();
+            // Sync data
+            $this->info('👥 Syncing users...');
+            $usersSynced = $service->syncUsers();
+            $this->info('✅ ' . $usersSynced . ' users synced');
+            $this->newLine();
 
-            $this->info("Attendance synced: {$attendance}");
+            $this->info('📊 Syncing attendance...');
+            $attendanceSynced = $service->syncAttendance();
+            $this->info('✅ ' . $attendanceSynced . ' attendance records synced');
+            $this->newLine();
 
-            $this->info('=================================');
-            $this->info('Fingerprint sync completed');
-            $this->info('=================================');
-        } catch (\Exception $e) {
-
-            $this->error('Sync failed!');
-            $this->error($e->getMessage());
-
-            Log::error(
-                'Fingerprint sync failed: '
-                    . $e->getMessage()
+            // Summary
+            $this->info('📊 Summary:');
+            $this->table(
+                ['Item', 'Count'],
+                [
+                    ['Users Synced', $usersSynced],
+                    ['Attendance Synced', $attendanceSynced],
+                    ['Total Employees', \App\Models\Employee::count()],
+                    ['Total Attendances', \App\Models\Attendance::count()],
+                ]
             );
 
-            return self::FAILURE;
-        }
+            $this->newLine();
+            $this->info('🎉 Sync completed successfully!');
 
-        return self::SUCCESS;
+            return 0;
+
+        } catch (\Exception $e) {
+            $this->error('❌ Error: ' . $e->getMessage());
+            $this->error('File: ' . $e->getFile() . ':' . $e->getLine());
+            
+            \Log::error('Sync fingerprint error: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return 1;
+        }
     }
 }
