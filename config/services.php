@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'fingerprint' => [
+        // Base URL for the fingerprint bridge/API (e.g. local Python service)
+        'base_url' => env('FINGERPRINT_API_URL', 'http://127.0.0.1:8001'),
+        // Public JSON feed used as a fallback log source (leave empty to disable)
+        'json_url' => env('FINGERPRINT_JSON_URL', ''),
+        // Direct ZKTeco device connection (used by device test endpoint)
+        'device_ip' => env('FINGERPRINT_DEVICE_IP', '127.0.0.1'),
+        'device_port' => (int) env('FINGERPRINT_DEVICE_PORT', 4370),
+    ],
+
 ];

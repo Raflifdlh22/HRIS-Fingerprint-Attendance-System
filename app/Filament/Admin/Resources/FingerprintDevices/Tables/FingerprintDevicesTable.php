@@ -15,20 +15,29 @@ class FingerprintDevicesTable
         return $table
             ->columns([
                 TextColumn::make('device_name')
+                    ->label('Nama Perangkat')
                     ->searchable(),
                 TextColumn::make('serial_number')
+                    ->label('Nomor Seri')
                     ->searchable(),
                 TextColumn::make('ip_address')
+                    ->label('Alamat IP')
                     ->searchable(),
                 TextColumn::make('port')
+                    ->label('Port')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('model')
+                    ->label('Model')
                     ->searchable(),
-                TextColumn::make('status'),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->searchable(),
                 TextColumn::make('username')
+                    ->label('Username')
                     ->searchable(),
                 TextColumn::make('created_at')
+                    ->label('Dibuat Pada')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

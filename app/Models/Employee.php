@@ -11,10 +11,7 @@ class Employee extends Model
         'employee_id',
         'name',
         'email',
-        'department',
-        'position',
         'fingerprint_id',
-        'join_date',
         'status'
     ];
 
@@ -30,5 +27,15 @@ class Employee extends Model
     public function latestAttendance()
     {
         return $this->hasOne(Attendance::class)->latest();
+    }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function employeeSchedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
     }
 }

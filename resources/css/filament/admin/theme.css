@@ -1,0 +1,305 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/Admin/**/*';
+@source '../../../../resources/views/filament/admin/**/*';
+
+
+/* =========================================================
+INDUSTRIAL ERP LOGIN THEME
+========================================================= */
+
+/* BACKGROUND */
+
+.fi-simple-main-ctn {
+    background-image: url('http://127.0.0.1:8000/images/login-bg.png') !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* GRID EFFECT */
+
+.fi-simple-layout::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .03) 1px,
+            transparent 1px),
+        linear-gradient(90deg,
+            rgba(255, 255, 255, .03) 1px,
+            transparent 1px);
+
+    background-size: 40px 40px;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   LOGIN CARD
+========================================================= */
+
+.fi-simple-main {
+    width: 100%;
+    max-width: 540px;
+
+    padding: 3rem !important;
+
+    border-radius: 30px !important;
+
+    background:
+        rgba(15, 23, 42, .92);
+
+    border:
+        1px solid rgba(255, 255, 255, .08);
+
+    backdrop-filter: blur(5px);
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, .65);
+
+    color: white !important;
+
+    position: relative;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+BRAND
+========================================================= */
+
+.fi-simple-layout .fi-logo {
+    color: #ffffff !important;
+
+    font-size: 2rem !important;
+
+    font-weight: 700 !important;
+
+    text-align: center;
+
+    letter-spacing: .5px;
+}
+
+/* =========================================================
+TITLE
+========================================================= */
+
+.fi-simple-header-heading {
+    color: #ffffff !important;
+
+    font-size: 1.2rem !important;
+
+    font-weight: 800 !important;
+
+    text-align: center;
+
+    margin-top: 1rem;
+}
+
+
+/* =========================================================
+SUBTITLE
+========================================================= */
+
+.fi-simple-header-subheading {
+    text-align: center;
+
+    color: #cbd5e1 !important;
+
+    font-size: 1rem;
+
+    margin-top: .5rem;
+}
+
+
+/* =========================================================
+LABEL
+========================================================= */
+
+.dark .fi-fo-field-wrp-label,
+.dark .fi-fo-field-wrp-label span,
+.dark .fi-input-wrp label,
+.dark label {
+    color: #f8fafc !important;
+
+    font-weight: 500 !important;
+}
+
+
+/* =========================================================
+INPUT WRAPPER
+========================================================= */
+
+.fi-input-wrp {
+    background:
+        rgba(255, 255, 255, .04) !important;
+
+    border:
+        1px solid rgba(255, 255, 255, .08) !important;
+
+    border-radius: 16px !important;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+INPUT
+========================================================= */
+
+.dark .fi-input {
+    min-height: 54px;
+
+    border-radius: 16px !important;
+
+    background:
+        transparent !important;
+
+    border: none !important;
+
+    color: #ffffff !important;
+
+    box-shadow: none !important;
+}
+
+
+/* INPUT TEXT */
+
+.dark .fi-input input {
+    color: #ffffff !important;
+}
+
+
+/* PLACEHOLDER */
+
+.fi-input::placeholder,
+.fi-input input::placeholder {
+    color: #94a3b8 !important;
+}
+
+
+/* INPUT FOCUS */
+
+.fi-input:focus,
+.fi-input input:focus,
+.fi-input-wrp:focus-within {
+
+    border-color:
+        #f97316 !important;
+
+    box-shadow:
+        0 0 0 2px rgba(249, 115, 22, .25) !important;
+}
+
+
+/* TEXT SELECTION */
+
+.fi-input input::selection {
+    background: #f97316 !important;
+
+    color: white !important;
+}
+
+
+/* =========================================================
+PASSWORD ICON
+========================================================= */
+
+.fi-input-wrp-suffix button,
+.fi-input-wrp-suffix svg {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+REMEMBER ME
+========================================================= */
+
+.fi-checkbox-input {
+    border-radius: 6px !important;
+}
+
+.fi-checkbox label,
+.fi-checkbox-list-option-label,
+.fi-fo-checkbox-list-option-label,
+label[for="data.remember"] {
+    color: #e2e8f0 !important;
+}
+
+
+/* =========================================================
+BUTTON
+========================================================= */
+
+.fi-btn {
+    min-height: 54px;
+
+    border-radius: 16px !important;
+
+    font-size: 1rem;
+
+    font-weight: 700;
+
+    color: white !important;
+
+    background:
+        linear-gradient(90deg,
+            #f97316,
+            #ea580c) !important;
+
+    border: none !important;
+
+    transition: .3s ease;
+}
+
+
+/* BUTTON HOVER */
+
+.fi-btn:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 15px 35px rgba(249, 115, 22, .35);
+}
+
+
+/* =========================================================
+MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .fi-simple-main {
+        margin: 1rem;
+
+        padding: 2rem !important;
+
+        border-radius: 24px !important;
+    }
+
+    .fi-simple-header-heading {
+        font-size: 2.2rem !important;
+    }
+}
+
+/* =========================================================
+email address
+========================================================= */
+
+.dark .fi-fo-field-label-content {
+    color: white !important;
+    font-weight: 500 !important;
+}
+
+/* KHUSUS HALAMAN LOGIN */
+.fi-simple-layout .fi-fo-field-label-content,
+.fi-simple-layout label,
+.fi-simple-layout input {
+    color: white !important;
+}

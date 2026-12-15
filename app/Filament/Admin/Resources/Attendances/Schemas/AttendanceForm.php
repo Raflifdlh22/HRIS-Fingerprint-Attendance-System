@@ -16,20 +16,27 @@ class AttendanceForm
         return $schema
             ->components([
                 Select::make('employee_id')
+                    ->label('Pegawai')
                     ->relationship('employee', 'name')
                     ->required(),
                 DatePicker::make('attendance_date')
+                    ->label('Tanggal Absensi')
                     ->required(),
-                TimePicker::make('check_in'),
-                TimePicker::make('check_out'),
+                TimePicker::make('check_in')
+                    ->label('Masuk'),
+                TimePicker::make('check_out')
+                    ->label('Keluar'),
                 Select::make('status')
-                    ->options(['present' => 'Present', 'late' => 'Late', 'absent' => 'Absent', 'leave' => 'Leave'])
+                    ->label('Status')
+                    ->options(['present' => 'Hadir', 'late' => 'Terlambat', 'absent' => 'Tidak Hadir', 'leave' => 'Cuti'])
                     ->default('present')
                     ->required(),
                 TextInput::make('work_hours')
+                    ->label('Jam Kerja')
                     ->numeric()
                     ->default(null),
                 Textarea::make('notes')
+                    ->label('Catatan')
                     ->default(null)
                     ->columnSpanFull(),
                 TextInput::make('source')
