@@ -1,66 +1,191 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HRIS & Fingerprint Attendance System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web-based Human Resource Information System (HRIS) built with Laravel and Filament for managing employees and attendance records. The system centralizes employee data, tracks daily check-in/check-out activity, and supports fingerprint-based attendance synchronization through a configurable external bridge/device integration.
 
-## About Laravel
+This project was built to solve a common operational problem: attendance data is often scattered across fingerprint devices and manual records, making it hard for admins to monitor presence, calculate work hours, and produce reports reliably.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Key Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Admin dashboard (Filament panel)** with attendance widgets:
+  - real-time clock widget
+  - attendance statistics (present / late / leave / absent)
+  - today's attendance table
+- **Employee management**: create, view, update, and delete employee records (employee ID, name, email, department/position, fingerprint ID, status).
+- **Attendance management**: record and review attendance with check-in/check-out time, status, work hours, notes, and data source.
+- **Fingerprint attendance sync**:
+  - sync employees and attendance logs from a fingerprint data source via an Artisan command (`app:sync-fingerprint`)
+  - configurable integration (fingerprint API/bridge URL, optional JSON feed fallback, direct ZKTeco device IP/port)
+  - fallback log reading from a local JSON file (`storage/fingerprint/logs.json`) when the remote source is unavailable
+- **Realtime fingerprint log page** in the admin panel (pulls logs from the configured fingerprint API endpoint).
+- **Monthly attendance PDF export** (per-month report) using DOMPDF.
+- **Role-aware access structure**:
+  - Admin panel (`/admin`)
+  - Employee panel (`/pegawai`) scaffold for employee-facing access
+- **Scheduled sync**: the fingerprint sync command is scheduled to run every minute (Laravel scheduler).
+- **Safe configuration**: environment-based configuration via `.env` / `config/services.php` (no credentials hardcoded in application code).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+**Backend**
+- PHP 8.2+
+- Laravel 12
+- Filament 5 (admin panel)
+- Laravel Scheduler / Artisan Console Commands
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Frontend / Build**
+- Blade templates
+- Tailwind CSS 4
+- Vite 6
+- Laravel Vite Plugin
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+**Data & Storage**
+- Database via Laravel migrations (supports MySQL and other Laravel-supported drivers; SQLite also supported)
+- Eloquent ORM
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Libraries / Packages (used in code)**
+- `barryvdh/laravel-dompdf` — PDF report generation
+- `mehedijaman/laravel-zkteco` — ZKTeco device connectivity (device test/connection)
+- `coding-libs/zkteco-php`, `rats/zkteco` — ZKTeco-related packages included in the project dependencies
 
-## Laravel Sponsors
+**Development Tools**
+- PHPUnit (testing)
+- Laravel Pint (code style)
+- Laravel Sail / Pail (optional dev tooling)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Screenshots / Live Demo
 
-### Premium Partners
+> Add your screenshots or demo link here.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+- **Live Demo:** _[add link here]_
+- **Demo Video:** _[add link here]_
 
-## Contributing
+### Screenshots
+| Dashboard | Employee Management | Attendance |
+|---|---|---|
+| _![Dashboard](docs/screenshots/dashboard.png)_ | _![Employees](docs/screenshots/employees.png)_ | _![Attendance](docs/screenshots/attendance.png)_ |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Fingerprint Sync / Realtime Logs | PDF Report |
+|---|---|
+| _![Fingerprint Logs](docs/screenshots/fingerprint-logs.png)_ | _![PDF Report](docs/screenshots/pdf-report.png)_ |
 
-## Code of Conduct
+## Getting Started (Local Setup)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Prerequisites
+- PHP 8.2+
+- Composer
+- Node.js & npm
+- A database (MySQL/MariaDB recommended) or SQLite
 
-## Security Vulnerabilities
+### 1. Clone the repository
+```bash
+git clone <your-repository-url>
+cd Project_Hris_system
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Install dependencies
+```bash
+composer install
+npm install
+```
+
+### 3. Configure environment
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Update the `.env` file with your local configuration (database, app URL, etc.). Example database settings:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=hris_system
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+If you want to use fingerprint integration, also configure:
+
+```env
+FINGERPRINT_API_URL=http://127.0.0.1:8001
+FINGERPRINT_JSON_URL=
+FINGERPRINT_DEVICE_IP=127.0.0.1
+FINGERPRINT_DEVICE_PORT=4370
+```
+
+> Note: Keep real credentials/device addresses only in `.env`. Do not commit `.env`.
+
+### 4. Run migrations and seeders
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+The default seeder creates a local admin account (see `database/seeders/DatabaseSeeder.php`):
+- Email: `admin@gmail.com`
+- Password: `admin123`
+
+> Change these credentials for any shared or deployed environment.
+
+### 5. Build assets / run the app
+For development:
+```bash
+npm run dev
+php artisan serve
+```
+
+The application will be available at the URL shown by Artisan (usually `http://127.0.0.1:8000`).
+
+- Admin panel: `/admin`
+- Employee panel: `/pegawai`
+
+### 6. (Optional) Run fingerprint sync manually
+```bash
+php artisan app:sync-fingerprint
+```
+
+### 7. (Optional) Run the scheduler
+The sync command is scheduled every minute (`routes/console.php`). To run the scheduler locally:
+
+```bash
+php artisan schedule:work
+```
+
+## Architecture / Technical Decisions
+
+- **Laravel + Filament resource-driven admin**: CRUD features are implemented with Filament Resources (`app/Filament/Admin/Resources`) for fast, consistent admin workflows (forms, tables, filtering, and actions).
+- **Panel separation**: the app registers separate Filament panels (`Admin` and `Pegawai`) via panel providers, allowing different entry points and future role-specific experiences.
+- **Service layer for integration logic**: fingerprint synchronization logic is encapsulated in `App\Services\FingerprintService` (fetch logs, deduplicate, sync users, compute attendance/check-in/out/work hours) to keep controllers/commands thin.
+- **Config over hardcoded values**: external endpoints/device settings are read from `config/services.php` using environment variables, making deployments safer and easier to configure.
+- **Command + scheduler for automation**: sync is exposed as an Artisan command and scheduled with Laravel's scheduler, enabling both manual and automated runs.
+- **Resilient data source handling**: the sync service can read logs from a remote JSON source and fall back to a local JSON file (`storage/fingerprint/logs.example.json` is provided as a sample format; real local data files are ignored by Git).
+- **Reporting**: monthly attendance export is generated as a PDF using a Blade view (`resources/views/pdf/attendance-report.blade.php`) and DOMPDF.
+- **Eloquent domain model**: core entities include `Employee`, `Attendance`, `FingerprintDevice`, and `User`, with relationships used for attendance reporting and dashboard widgets.
+
+## Project Structure (Highlights)
+
+```text
+app/
+  Console/Commands/          # Fingerprint sync command
+  Filament/Admin/            # Admin panel resources, pages, widgets
+  Filament/Pegawai/          # Employee panel (scaffold)
+  Http/Controllers/          # Attendance import/export & fingerprint endpoints
+  Models/                    # Eloquent models (Employee, Attendance, etc.)
+  Services/                  # Fingerprint integration/sync service
+config/services.php          # External service configuration (fingerprint)
+routes/web.php               # Auth-protected sync/import/export endpoints
+routes/console.php           # Scheduler registration
+database/migrations/         # Database schema
+resources/views/pdf/         # PDF report template
+```
+
+## Security Notes
+
+- Do not commit `.env` or real credentials.
+- Fingerprint sync/import endpoints are protected with `auth` middleware.
+- Local fingerprint log/user JSON data is excluded from Git tracking (example files are provided).
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is for portfolio/demo purposes. Add a license if you plan to distribute it.
